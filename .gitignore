@@ -1,0 +1,26 @@
+# 环境变量与部署配置（含密钥、服务器信息，禁止提交）
+.env
+backend/.env
+deploy/deploy.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / 前端构建产物
+frontend/node_modules/
+frontend/dist/
+
+# 运行时数据库与上传文件
+backend/data/
+
+# 真实票据样本（含企业信息，禁止提交）
+backend/scripts/sample_invoice.*
+backend/scripts/samples/
+
+# 系统与编辑器
+.DS_Store
+.vscode/

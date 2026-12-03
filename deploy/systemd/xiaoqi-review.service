@@ -1,0 +1,29 @@
+[Unit]
+Description=Xiaoqi Youshu nightly AI review of invoice-filled ledger entries
+After=network.target
+
+[Service]
+Type=oneshot
+# 应用服务用户由 deploy/bootstrap.sh 在安装时用 deploy.env 的 DEPLOY_USER 替换（不写死用户名）
+User=__DEPLOY_USER__
+Group=__DEPLOY_USER__
+WorkingDirectory=/srv/xiaoqi/app/backend
+# 与 xiaoqi.service 共用同一份业务配置（QWEN_* / REVIEW_MODEL / JWT_SECRET）
+EnvironmentFile=/srv/xiaoqi/config/xiaoqi.env
+Environment=DB_URL=sqlite:////srv/xiaoqi/data/app.db
+Environment=UPLOADS_DIR=/srv/xiaoqi/data/uploads
+# ProtectSystem=strict 下代码目录只读，禁止 Python 写 __pycache__
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/srv/xiaoqi/venv/bin/python /srv/xiaoqi/app/backend/scripts/nightly_review.py
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+# 1.8GB 小机器：复核任务只需读库 + 调模型，限制内存避免与后端争抢
+MemoryMax=512M
+NoNewPrivileges=true
+# 复核会写 review_notes / ai_reviewed_at，按 600 权限写库文件
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/srv/xiaoqi/data
+PrivateTmp=true

@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* D39：自建深色模式，浅色 / 深色都走系统 prefers-color-scheme；表单控件跟随 color-scheme */
+    color-scheme: light dark;
+    /*
+     * D39：语义色以「空格分隔的 RGB 整数」登记（不是 hex），这样 colors.ts 里的
+     * rgb(var(--c-x) / <alpha-value>) 才能支持 bg-warn/10 这类透明度工具类。
+     * 完整色阶与浅色 / 深色对照表见 src/theme/colors.ts（颜色名称的唯一来源）。
+     */
+    --c-bg: 244 247 251;
+    --c-card: 255 255 255;
+    --c-pop: 255 255 255;
+    --c-line: 232 237 243;
+    --c-ink: 31 41 55;
+    --c-ink-2: 75 85 99;
+    --c-ink-3: 105 113 126;
+    --c-ink-4: 156 163 175;
+    --c-scrim: 31 41 55;
+    --c-primary: 22 104 220;
+    --c-primary-50: 234 242 255;
+    --c-primary-200: 173 218 255;
+    --c-primary-500: 22 104 220;
+    --c-info: 22 104 220;
+    --c-info-50: 234 242 255;
+    --c-info-200: 181 212 244;
+    --c-info-500: 22 104 220;
+    --c-success: 21 128 61;
+    --c-success-50: 238 248 241;
+    --c-success-200: 187 227 200;
+    --c-success-500: 34 197 94;
+    --c-warn: 194 65 12;
+    --c-warn-50: 255 244 235;
+    --c-warn-200: 254 215 170;
+    --c-warn-500: 249 115 22;
+    --c-danger: 211 47 47;
+    --c-danger-50: 254 241 241;
+    --c-danger-200: 247 193 193;
+    --c-danger-500: 229 72 77;
+    --c-teal: 20 184 166;
+    --c-teal-50: 230 247 245;
+    --c-violet: 99 102 241;
+    --c-violet-50: 238 240 255;
+    /* D41：黄色（报表页中风险标签），文字 #A16207、浅底 #FEF9C3、圆点 #EAB308 */
+    --c-caution: 161 98 7;
+    --c-caution-50: 254 249 195;
+    --c-caution-500: 234 179 8;
+    /* D39：阴影是 token，浅色保持 D38 原值；深色改由浅色描边 + 更深投影表达层级 */
+    /*
+     * 注意：`shadow-card` 与颜色 token `card` 同名，Tailwind 会同时生成阴影颜色工具类，
+     * 把投影颜色覆盖成 card 色。D37 起浅色下实际渲染的一直是白色投影（灰色投影从未生效）。
+     * 为保证浅色外观不变，这里按实际渲染值写白色；要启用灰色卡片阴影需另行决定。
+     */
+    --shadow-card: 0 1px 2px #ffffff, 0 4px 12px #ffffff;
+    --shadow-pop: 0 2px 4px rgba(16, 24, 40, 0.06), 0 8px 20px rgba(16, 24, 40, 0.1);
+    --shadow-modal: 0 4px 8px rgba(16, 24, 40, 0.06), 0 20px 40px rgba(16, 24, 40, 0.16);
+    /* D11-fix3：手机端聊天页固定面板高度相关变量（--app-vh 由 AppLayout 用 visualViewport 实时写入） */
+    --app-topbar: 44px;
+    --app-tabbar: 0px;
+  }
+
+  /*
+   * D39：系统深色模式。页面背景纯黑 #000；层级靠更亮的表面（card / pop）区分，
+   * 而不是加大阴影（refactoring-ui §6.4.1）。
+   */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --c-bg: 0 0 0;
+      --c-card: 17 17 17;
+      --c-pop: 26 26 26;
+      --c-line: 42 42 42;
+      --c-ink: 232 234 237;
+      --c-ink-2: 173 179 188;
+      --c-ink-3: 142 149 159;
+      --c-ink-4: 95 102 112;
+      --c-scrim: 0 0 0;
+      --c-primary: 91 163 248;
+      --c-primary-50: 14 35 64;
+      --c-primary-200: 29 63 107;
+      /* 500 是「白字下方的实心填充」，深色下保持原值 */
+      --c-primary-500: 22 104 220;
+      --c-info: 91 163 248;
+      --c-info-50: 14 35 64;
+      --c-info-200: 29 63 107;
+      --c-info-500: 22 104 220;
+      --c-success: 76 199 122;
+      --c-success-50: 12 38 23;
+      --c-success-200: 27 74 44;
+      --c-success-500: 34 197 94;
+      --c-warn: 247 149 74;
+      --c-warn-50: 46 26 11;
+      --c-warn-200: 90 50 20;
+      --c-warn-500: 249 115 22;
+      --c-danger: 244 122 114;
+      --c-danger-50: 47 18 18;
+      --c-danger-200: 92 34 34;
+      --c-danger-500: 229 72 77;
+      --c-teal: 47 198 180;
+      --c-teal-50: 10 39 36;
+      --c-violet: 156 159 247;
+      --c-violet-50: 28 29 61;
+      --c-caution: 250 204 21;
+      --c-caution-50: 42 35 6;
+      --c-caution-500: 234 179 8;
+      /* 深色下卡片不再靠投影分离，改用 1px 浅描边；浮层 / 弹窗保留更深的投影 */
+      --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+      --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px rgb(0 0 0 / 0.6);
+      --shadow-modal: 0 0 0 1px rgb(255 255 255 / 0.08), 0 20px 48px rgb(0 0 0 / 0.7);
+    }
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-screen bg-bg font-sans text-body text-ink antialiased;
+    margin: 0;
+  }
+
+  #app {
+    @apply min-h-screen;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  /*
+   * FIX-2：iOS Safari 在聚焦字号 < 16px 的输入框时会自动放大页面，键盘关闭后也不还原。
+   * 移动端把所有 input / textarea / select 统一为 16px（!important 用于压过 text-body
+   * 等工具类给出的 15px；不要用 viewport 的 maximum-scale / user-scalable=no 禁用缩放）。
+   */
+  /* 手机横屏（如 iPhone 844×390）宽度会超过 768，但那仍是触屏设备，也会触发 iOS 缩放；
+     因此同时匹配窄屏与 coarse pointer。桌面鼠标设备保持 15px。 */
+  @media (max-width: 767px), (hover: none) and (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+      line-height: 22px;
+    }
+  }
+
+  ::selection {
+    @apply bg-primary-50 text-primary;
+  }
+
+  /*
+   * D11-fix3：聊天页在手机端是固定高度面板，文档本身禁止滚动。
+   * 只在该路由期间给 <html> 加 .chat-locked，离开路由/切到桌面宽度后移除，其他页面照常滚动。
+   */
+  @media (max-width: 767px) {
+    html.chat-locked,
+    html.chat-locked body {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    html.chat-locked #app {
+      min-height: 0;
+    }
+
+    main.chat-main-locked {
+      min-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    /* D11-fix4：把手机聊天页钉在「可见视口」上，iOS 平移 visualViewport 时也不漂移 */
+    html.chat-locked header.h-topbar {
+      position: fixed;
+      top: var(--app-vtop, 0px);
+      left: 0;
+      right: 0;
+      width: 100%;
+    }
+
+    html.chat-locked .chat-panel {
+      position: fixed;
+      top: calc(var(--app-vtop, 0px) + var(--app-topbar, 44px));
+      left: 16px;
+      right: 16px;
+      width: auto;
+      height: calc(var(--app-vh, 100dvh) - var(--app-topbar, 44px) - var(--app-tabbar, 0px));
+      min-height: 0;
+      overflow: hidden;
+      z-index: 20;
+    }
+  }
+}
+
+@layer utilities {
+  /* iPhone 底部安全区（底部 TabBar） */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

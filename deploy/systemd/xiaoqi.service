@@ -1,0 +1,32 @@
+[Unit]
+Description=Xiaoqi Youshu backend (FastAPI + uvicorn)
+After=network.target
+
+[Service]
+Type=simple
+# 应用服务用户由 deploy/bootstrap.sh 在安装时用 deploy.env 的 DEPLOY_USER 替换（不写死用户名）
+User=__DEPLOY_USER__
+Group=__DEPLOY_USER__
+WorkingDirectory=/srv/xiaoqi/app/backend
+# 业务配置（QWEN_* / JWT_SECRET / DEMO_LOGIN_KEY / JUDGE_LOGIN_KEY 等）放在 app 目录之外，systemd 以 root 读取后注入环境变量
+EnvironmentFile=/srv/xiaoqi/config/xiaoqi.env
+# 数据库与上传目录固定在 /srv/xiaoqi/data（发布不会覆盖）
+Environment=DB_URL=sqlite:////srv/xiaoqi/data/app.db
+Environment=UPLOADS_DIR=/srv/xiaoqi/data/uploads
+# ProtectSystem=strict 下代码目录只读，禁止 Python 写 __pycache__
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/srv/xiaoqi/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=3
+
+# 1.8GB 小机器：限制后端内存，避免 OOM 拖垮整机
+MemoryMax=1G
+NoNewPrivileges=true
+# 进程创建的文件默认仅属主可读写（app.db、uploads、临时文件），避免同机其他用户读取
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/srv/xiaoqi/data
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,38 @@
+# 运行时顶层依赖（不写版本：实际安装版本由 requirements*.lock 锁定）
+# 修改后需要重新生成 lock（在本机 backend/.venv 中）：
+#   .venv/bin/pip install "uv>=0.13"
+#   .venv/bin/uv pip compile requirements.in -o requirements.lock \
+#       --python-version 3.15 --python-platform x86_64-manylinux_2_28 --generate-hashes
+#   .venv/bin/uv pip compile requirements-dev.in -o requirements-dev.lock \
+#       --python-version 3.15 --python-platform x86_64-manylinux_2_28 --generate-hashes
+#   .venv/bin/uv pip compile requirements.in -o requirements-py311.lock \
+#       --python-version 3.11 --python-platform x86_64-manylinux_2_28 --generate-hashes
+# 说明：生成时以「本地测试通过环境的 pip freeze」作为临时 constraints，保证 lock
+# 版本与本地实测一致；3.11 fallback 因本机 numpy 2.5 要求 Python>=3.12，使用 numpy 2.4.x。
+openai
+python-dotenv
+pillow
+
+# D2 后端骨架新增依赖
+fastapi
+uvicorn[standard]
+sqlmodel
+pydantic-settings
+pyjwt
+bcrypt
+python-multipart
+
+# D4 财税问答新增依赖
+jieba
+rank-bm25
+python-frontmatter
+
+# D6 发票解析新增依赖
+# 说明：easyofd 未采用——其许可证为 Apache-2.0，但硬依赖 PyMuPDF（AGPL），
+# 与 D6 §1「Do not use PyMuPDF (AGPL licence)」冲突；OFD 改用文字+坐标回退方案。
+pypdfium2
+pypdf
+defusedxml
+
+# D32-1 发票二维码解码新增依赖（版本已在 lock 中验证；zxing-cpp 无 Python 依赖）
+zxing-cpp==3.1.1

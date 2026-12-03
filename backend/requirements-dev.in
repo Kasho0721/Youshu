@@ -1,0 +1,10 @@
+# 开发/测试顶层依赖（含运行时依赖）
+# 生成方式：
+#   .venv/bin/uv pip compile requirements-dev.in -o requirements-dev.lock \
+#       --python-version 3.15 --python-platform x86_64-manylinux_2_28 --generate-hashes
+-r requirements.in
+pytest
+httpx
+reportlab
+# D32-1 测试：生成虚构发票二维码图片（仅测试使用）
+qrcode==8.2

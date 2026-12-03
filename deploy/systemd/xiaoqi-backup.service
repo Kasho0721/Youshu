@@ -1,0 +1,16 @@
+[Unit]
+Description=Xiaoqi Youshu daily backup (SQLite + uploads)
+After=network.target
+
+[Service]
+Type=oneshot
+# 应用服务用户由 deploy/bootstrap.sh 在安装时用 deploy.env 的 DEPLOY_USER 替换（不写死用户名）
+User=__DEPLOY_USER__
+Group=__DEPLOY_USER__
+# 备份文件默认仅属主可读写（数据库备份含全部账目）
+UMask=0077
+WorkingDirectory=/srv/xiaoqi/app
+ExecStart=/bin/bash /srv/xiaoqi/app/deploy/backup.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
